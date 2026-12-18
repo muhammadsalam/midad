@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#192748">
-<meta name="midad-build" content="0086eaf043d283f0">
+<meta name="midad-build" content="8e6f83ded4030423">
 <meta name="description" content="Мидад — арабско-русский словарь и чтение Корана с таджвидом, переводом Эльмира Кулиева и закладкой по аяту.">
 <title>Мидад · Арабский по Корану</title><link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
@@ -2011,7 +2011,6 @@ button:focus-visible {
   transform: translateY(-105%);
 }
 .readBar,
-.turns,
 .readPanel > label {
   display: flex;
   align-items: center;
@@ -2022,8 +2021,7 @@ button:focus-visible {
   height: 64px;
   padding: 0 10px;
 }
-.readBar button,
-.turns button {
+.readBar button {
   min-width: 44px;
   min-height: 44px;
   margin: 0;
@@ -2201,7 +2199,8 @@ button:focus-visible {
   color: var(--ink);
   font-size: min(7vw, 1em);
 }
-.passage [data-id] {
+/* Every line fragment shares the verse key. Only the first is a scroll anchor. */
+.passage [data-key] {
   transition: background-color 1.4s ease-out;
 }
 .passage .targetVerse {
@@ -2224,15 +2223,6 @@ button:focus-visible {
 .folioNumber:after {
   content: "";
   flex: 1;
-  border-top: 1px solid var(--edge);
-}
-.reader:has(.turns) .folioNumber {
-  display: none;
-}
-.turns {
-  padding: 8px 24px;
-  color: var(--muted);
-  font-size: 14px;
   border-top: 1px solid var(--edge);
 }
 .color :is(.slnt, .ham_wasl, .laam_shamsiyah) {
@@ -2613,6 +2603,127 @@ button:focus-visible {
 .studied { position: relative; border-radius: .16em; }
 [data-study=underline] .studied, .studied.underline { box-shadow: 0 2px 0 -1px var(--action); }
 [data-study=wash] .studied, .studied.wash { background: color-mix(in srgb, var(--action) 4%, transparent); }
+
+.passage .wordPair {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: baseline;
+  direction: rtl;
+  unicode-bidi: isolate;
+  padding: 0 .11em .38em;
+  max-width: 100%;
+}
+.passage .wordPair > :first-child {
+  white-space: nowrap;
+  line-height: 1.8;
+}
+.passage .wordGloss {
+  max-width: min(12em, 100%);
+  width: max-content;
+  font: 400 max(13px, calc(var(--translation-size, 17px) - 2px))/1.4 Golos, sans-serif;
+  text-align: center;
+  color: var(--action);
+  overflow-wrap: anywhere;
+  user-select: none;
+}
+.passage .lastWordPair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .22em;
+  max-width: 100%;
+}
+.passage .lastWordPair .ending { flex: none; }
+.passage .lastWordPair .wordPair { min-width: 0; }
+
+/* The printed page has its own viewport. Only the jump panel scrolls. */
+.lesson main.reading:has(.printed) { padding:0; }
+.reader.printed {
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  padding:0 0 env(safe-area-inset-bottom);
+}
+.printed .beforeEdge {display:none}
+.printed .readTop {flex:none}
+.printed .leaves {
+  display:grid;
+  grid-template-rows:minmax(0,1fr);
+  flex:1;
+  min-height:0;
+  padding:0;
+  grid-template-columns:minmax(0,1fr);
+  touch-action:pinch-zoom;
+  overscroll-behavior-x:contain;
+  overflow:hidden;
+}
+.pageTrack {position:relative;min-width:0;min-height:0;will-change:transform}
+.pageSlot {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  padding:8px clamp(8px,2.4vw,18px);
+  overflow:hidden;
+  container-type:size;
+}
+.printed .folio {
+  width:min(100%, max(58dvh, 320px));
+  min-width:0;
+  position:relative;
+  margin:auto;
+  height:100%;
+  max-height:196cqw;
+}
+.lesson .printed .printSheet {
+  display:grid;
+  width:100%;
+  height:100%;
+  line-height:1;
+  text-align:center;
+}
+.printed :is([data-page="1"],[data-page="2"]) .printSheet {
+  height:76%;
+  margin-block:0;
+  position:relative;
+  top:12%;
+}
+.printLine {display:flex;align-items:center;justify-content:center;min-width:0}
+.printInk {display:flex;align-items:center;gap:.22em;flex:none;width:max-content;white-space:nowrap;line-height:1;transform-origin:center}
+.printInk > [data-key] {display:inline-flex;align-items:center;gap:.08em}
+.printInk .ending {flex:none}
+.printInk .ending > span {position:absolute;inset:0;display:grid;place-items:center}
+.printLine .ending {width:1.04em;height:1.04em}
+.printLine .ending>span {font-size:.32em}
+.printTitle {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:84%;
+  width:100%;
+  color:var(--action);
+  background:var(--tint);
+  border-block:3px double var(--edge);
+  font-family:Scheherazade,serif;
+  font-size:.91em;
+  gap:.65em;
+}
+.printTitle::before,.printTitle::after {content:"۞";font-size:.72em}
+.printWarning {position:absolute;bottom:0;right:0;font:12px Golos,sans-serif;background:var(--panel)}
+.quickPages {display:flex;gap:4px;padding-block:6px;border-bottom:1px solid var(--edge)}
+.quickPages button {justify-content:center;min-height:40px;min-width:0}
+.quickPages [aria-current] {background:var(--action);color:var(--on)}
+@media(max-height:520px) {
+  .printed {--read-top:calc(44px + env(safe-area-inset-top))}
+  .printed .readBar {height:44px}
+  .printed .folio {width:min(100%,62dvh)}
+}
+
+@media (pointer:fine) {
+  .printed .leaves {user-select:none;cursor:grab}
+  .printed .leaves:active {cursor:grabbing}
+}
 .keyboardIcon { display: inline-flex; position: relative; align-items: center; gap: 3px; }
 .keyboardIcon svg { width: 24px; height: 24px; stroke-width: 1.75; }
 .keyboardToggle { color: var(--action); padding: 0 7px; }
@@ -2881,4 +2992,4 @@ button:focus-visible {
  from{opacity:0;translate:0 12px}
  to{opacity:1;translate:0 0}
 }
-@font-palette-values --qcfDark{font-family:QCFv4p1,QCFv4p2,QCFv4p3,QCFv4p4,QCFv4p5,QCFv4p6,QCFv4p7,QCFv4p8,QCFv4p9,QCFv4p10,QCFv4p11,QCFv4p12,QCFv4p13,QCFv4p14,QCFv4p15,QCFv4p16,QCFv4p17,QCFv4p18,QCFv4p19,QCFv4p20,QCFv4p21,QCFv4p22,QCFv4p23,QCFv4p24,QCFv4p25,QCFv4p26,QCFv4p27,QCFv4p28,QCFv4p29,QCFv4p30,QCFv4p31,QCFv4p32,QCFv4p33,QCFv4p34,QCFv4p35,QCFv4p36,QCFv4p37,QCFv4p38,QCFv4p39,QCFv4p40,QCFv4p41,QCFv4p42,QCFv4p43,QCFv4p44,QCFv4p45,QCFv4p46,QCFv4p47,QCFv4p48,QCFv4p49,QCFv4p50,QCFv4p51,QCFv4p52,QCFv4p53,QCFv4p54,QCFv4p55,QCFv4p56,QCFv4p57,QCFv4p58,QCFv4p59,QCFv4p60,QCFv4p61,QCFv4p62,QCFv4p63,QCFv4p64,QCFv4p65,QCFv4p66,QCFv4p67,QCFv4p68,QCFv4p69,QCFv4p70,QCFv4p71,QCFv4p72,QCFv4p73,QCFv4p74,QCFv4p75,QCFv4p76,QCFv4p77,QCFv4p78,QCFv4p79,QCFv4p80,QCFv4p81,QCFv4p82,QCFv4p83,QCFv4p84,QCFv4p85,QCFv4p86,QCFv4p87,QCFv4p88,QCFv4p89,QCFv4p90,QCFv4p91,QCFv4p92,QCFv4p93,QCFv4p94,QCFv4p95,QCFv4p96,QCFv4p97,QCFv4p98,QCFv4p99,QCFv4p100,QCFv4p101,QCFv4p102,QCFv4p103,QCFv4p104,QCFv4p105,QCFv4p106,QCFv4p107,QCFv4p108,QCFv4p109,QCFv4p110,QCFv4p111,QCFv4p112,QCFv4p113,QCFv4p114,QCFv4p115,QCFv4p116,QCFv4p117,QCFv4p118,QCFv4p119,QCFv4p120,QCFv4p121,QCFv4p122,QCFv4p123,QCFv4p124,QCFv4p125,QCFv4p126,QCFv4p127,QCFv4p128,QCFv4p129,QCFv4p130,QCFv4p131,QCFv4p132,QCFv4p133,QCFv4p134,QCFv4p135,QCFv4p136,QCFv4p137,QCFv4p138,QCFv4p139,QCFv4p140,QCFv4p141,QCFv4p142,QCFv4p143,QCFv4p144,QCFv4p145,QCFv4p146,QCFv4p147,QCFv4p148,QCFv4p149,QCFv4p150,QCFv4p151,QCFv4p152,QCFv4p153,QCFv4p154,QCFv4p155,QCFv4p156,QCFv4p157,QCFv4p158,QCFv4p159,QCFv4p160,QCFv4p161,QCFv4p162,QCFv4p163,QCFv4p164,QCFv4p165,QCFv4p166,QCFv4p167,QCFv4p168,QCFv4p169,QCFv4p170,QCFv4p171,QCFv4p172,QCFv4p173,QCFv4p174,QCFv4p175,QCFv4p176,QCFv4p177,QCFv4p178,QCFv4p179,QCFv4p180,QCFv4p181,QCFv4p182,QCFv4p183,QCFv4p184,QCFv4p185,QCFv4p186,QCFv4p187,QCFv4p188,QCFv4p189,QCFv4p190,QCFv4p191,QCFv4p192,QCFv4p193,QCFv4p194,QCFv4p195,QCFv4p196,QCFv4p197,QCFv4p198,QCFv4p199,QCFv4p200,QCFv4p201,QCFv4p202,QCFv4p203,QCFv4p204,QCFv4p205,QCFv4p206,QCFv4p207,QCFv4p208,QCFv4p209,QCFv4p210,QCFv4p211,QCFv4p212,QCFv4p213,QCFv4p214,QCFv4p215,QCFv4p216,QCFv4p217,QCFv4p218,QCFv4p219,QCFv4p220,QCFv4p221,QCFv4p222,QCFv4p223,QCFv4p224,QCFv4p225,QCFv4p226,QCFv4p227,QCFv4p228,QCFv4p229,QCFv4p230,QCFv4p231,QCFv4p232,QCFv4p233,QCFv4p234,QCFv4p235,QCFv4p236,QCFv4p237,QCFv4p238,QCFv4p239,QCFv4p240,QCFv4p241,QCFv4p242,QCFv4p243,QCFv4p244,QCFv4p245,QCFv4p246,QCFv4p247,QCFv4p248,QCFv4p249,QCFv4p250,QCFv4p251,QCFv4p252,QCFv4p253,QCFv4p254,QCFv4p255,QCFv4p256,QCFv4p257,QCFv4p258,QCFv4p259,QCFv4p260,QCFv4p261,QCFv4p262,QCFv4p263,QCFv4p264,QCFv4p265,QCFv4p266,QCFv4p267,QCFv4p268,QCFv4p269,QCFv4p270,QCFv4p271,QCFv4p272,QCFv4p273,QCFv4p274,QCFv4p275,QCFv4p276,QCFv4p277,QCFv4p278,QCFv4p279,QCFv4p280,QCFv4p281,QCFv4p282,QCFv4p283,QCFv4p284,QCFv4p285,QCFv4p286,QCFv4p287,QCFv4p288,QCFv4p289,QCFv4p290,QCFv4p291,QCFv4p292,QCFv4p293,QCFv4p294,QCFv4p295,QCFv4p296,QCFv4p297,QCFv4p298,QCFv4p299,QCFv4p300,QCFv4p301,QCFv4p302,QCFv4p303,QCFv4p304,QCFv4p305,QCFv4p306,QCFv4p307,QCFv4p308,QCFv4p309,QCFv4p310,QCFv4p311,QCFv4p312,QCFv4p313,QCFv4p314,QCFv4p315,QCFv4p316,QCFv4p317,QCFv4p318,QCFv4p319,QCFv4p320,QCFv4p321,QCFv4p322,QCFv4p323,QCFv4p324,QCFv4p325,QCFv4p326,QCFv4p327,QCFv4p328,QCFv4p329,QCFv4p330,QCFv4p331,QCFv4p332,QCFv4p333,QCFv4p334,QCFv4p335,QCFv4p336,QCFv4p337,QCFv4p338,QCFv4p339,QCFv4p340,QCFv4p341,QCFv4p342,QCFv4p343,QCFv4p344,QCFv4p345,QCFv4p346,QCFv4p347,QCFv4p348,QCFv4p349,QCFv4p350,QCFv4p351,QCFv4p352,QCFv4p353,QCFv4p354,QCFv4p355,QCFv4p356,QCFv4p357,QCFv4p358,QCFv4p359,QCFv4p360,QCFv4p361,QCFv4p362,QCFv4p363,QCFv4p364,QCFv4p365,QCFv4p366,QCFv4p367,QCFv4p368,QCFv4p369,QCFv4p370,QCFv4p371,QCFv4p372,QCFv4p373,QCFv4p374,QCFv4p375,QCFv4p376,QCFv4p377,QCFv4p378,QCFv4p379,QCFv4p380,QCFv4p381,QCFv4p382,QCFv4p383,QCFv4p384,QCFv4p385,QCFv4p386,QCFv4p387,QCFv4p388,QCFv4p389,QCFv4p390,QCFv4p391,QCFv4p392,QCFv4p393,QCFv4p394,QCFv4p395,QCFv4p396,QCFv4p397,QCFv4p398,QCFv4p399,QCFv4p400,QCFv4p401,QCFv4p402,QCFv4p403,QCFv4p404,QCFv4p405,QCFv4p406,QCFv4p407,QCFv4p408,QCFv4p409,QCFv4p410,QCFv4p411,QCFv4p412,QCFv4p413,QCFv4p414,QCFv4p415,QCFv4p416,QCFv4p417,QCFv4p418,QCFv4p419,QCFv4p420,QCFv4p421,QCFv4p422,QCFv4p423,QCFv4p424,QCFv4p425,QCFv4p426,QCFv4p427,QCFv4p428,QCFv4p429,QCFv4p430,QCFv4p431,QCFv4p432,QCFv4p433,QCFv4p434,QCFv4p435,QCFv4p436,QCFv4p437,QCFv4p438,QCFv4p439,QCFv4p440,QCFv4p441,QCFv4p442,QCFv4p443,QCFv4p444,QCFv4p445,QCFv4p446,QCFv4p447,QCFv4p448,QCFv4p449,QCFv4p450,QCFv4p451,QCFv4p452,QCFv4p453,QCFv4p454,QCFv4p455,QCFv4p456,QCFv4p457,QCFv4p458,QCFv4p459,QCFv4p460,QCFv4p461,QCFv4p462,QCFv4p463,QCFv4p464,QCFv4p465,QCFv4p466,QCFv4p467,QCFv4p468,QCFv4p469,QCFv4p470,QCFv4p471,QCFv4p472,QCFv4p473,QCFv4p474,QCFv4p475,QCFv4p476,QCFv4p477,QCFv4p478,QCFv4p479,QCFv4p480,QCFv4p481,QCFv4p482,QCFv4p483,QCFv4p484,QCFv4p485,QCFv4p486,QCFv4p487,QCFv4p488,QCFv4p489,QCFv4p490,QCFv4p491,QCFv4p492,QCFv4p493,QCFv4p494,QCFv4p495,QCFv4p496,QCFv4p497,QCFv4p498,QCFv4p499,QCFv4p500,QCFv4p501,QCFv4p502,QCFv4p503,QCFv4p504,QCFv4p505,QCFv4p506,QCFv4p507,QCFv4p508,QCFv4p509,QCFv4p510,QCFv4p511,QCFv4p512,QCFv4p513,QCFv4p514,QCFv4p515,QCFv4p516,QCFv4p517,QCFv4p518,QCFv4p519,QCFv4p520,QCFv4p521,QCFv4p522,QCFv4p523,QCFv4p524,QCFv4p525,QCFv4p526,QCFv4p527,QCFv4p528,QCFv4p529,QCFv4p530,QCFv4p531,QCFv4p532,QCFv4p533,QCFv4p534,QCFv4p535,QCFv4p536,QCFv4p537,QCFv4p538,QCFv4p539,QCFv4p540,QCFv4p541,QCFv4p542,QCFv4p543,QCFv4p544,QCFv4p545,QCFv4p546,QCFv4p547,QCFv4p548,QCFv4p549,QCFv4p550,QCFv4p551,QCFv4p552,QCFv4p553,QCFv4p554,QCFv4p555,QCFv4p556,QCFv4p557,QCFv4p558,QCFv4p559,QCFv4p560,QCFv4p561,QCFv4p562,QCFv4p563,QCFv4p564,QCFv4p565,QCFv4p566,QCFv4p567,QCFv4p568,QCFv4p569,QCFv4p570,QCFv4p571,QCFv4p572,QCFv4p573,QCFv4p574,QCFv4p575,QCFv4p576,QCFv4p577,QCFv4p578,QCFv4p579,QCFv4p580,QCFv4p581,QCFv4p582,QCFv4p583,QCFv4p584,QCFv4p585,QCFv4p586,QCFv4p587,QCFv4p588,QCFv4p589,QCFv4p590,QCFv4p591,QCFv4p592,QCFv4p593,QCFv4p594,QCFv4p595,QCFv4p596,QCFv4p597,QCFv4p598,QCFv4p599,QCFv4p600,QCFv4p601,QCFv4p602,QCFv4p603,QCFv4p604;base-palette:1}.illustrated,.bay{--art:url(./landscapes.png)}</style><div id="root"></div><script defer src="./words-1.js?v=0086eaf043d283f0"></script><script defer src="./words-2.js?v=0086eaf043d283f0"></script><script defer src="./words-3.js?v=0086eaf043d283f0"></script><script defer src="./words-4.js?v=0086eaf043d283f0"></script><script defer src="./app.js?v=0086eaf043d283f0"></script></html>
+@font-palette-values --qcfDark{font-family:QCFv4p1,QCFv4p2,QCFv4p3,QCFv4p4,QCFv4p5,QCFv4p6,QCFv4p7,QCFv4p8,QCFv4p9,QCFv4p10,QCFv4p11,QCFv4p12,QCFv4p13,QCFv4p14,QCFv4p15,QCFv4p16,QCFv4p17,QCFv4p18,QCFv4p19,QCFv4p20,QCFv4p21,QCFv4p22,QCFv4p23,QCFv4p24,QCFv4p25,QCFv4p26,QCFv4p27,QCFv4p28,QCFv4p29,QCFv4p30,QCFv4p31,QCFv4p32,QCFv4p33,QCFv4p34,QCFv4p35,QCFv4p36,QCFv4p37,QCFv4p38,QCFv4p39,QCFv4p40,QCFv4p41,QCFv4p42,QCFv4p43,QCFv4p44,QCFv4p45,QCFv4p46,QCFv4p47,QCFv4p48,QCFv4p49,QCFv4p50,QCFv4p51,QCFv4p52,QCFv4p53,QCFv4p54,QCFv4p55,QCFv4p56,QCFv4p57,QCFv4p58,QCFv4p59,QCFv4p60,QCFv4p61,QCFv4p62,QCFv4p63,QCFv4p64,QCFv4p65,QCFv4p66,QCFv4p67,QCFv4p68,QCFv4p69,QCFv4p70,QCFv4p71,QCFv4p72,QCFv4p73,QCFv4p74,QCFv4p75,QCFv4p76,QCFv4p77,QCFv4p78,QCFv4p79,QCFv4p80,QCFv4p81,QCFv4p82,QCFv4p83,QCFv4p84,QCFv4p85,QCFv4p86,QCFv4p87,QCFv4p88,QCFv4p89,QCFv4p90,QCFv4p91,QCFv4p92,QCFv4p93,QCFv4p94,QCFv4p95,QCFv4p96,QCFv4p97,QCFv4p98,QCFv4p99,QCFv4p100,QCFv4p101,QCFv4p102,QCFv4p103,QCFv4p104,QCFv4p105,QCFv4p106,QCFv4p107,QCFv4p108,QCFv4p109,QCFv4p110,QCFv4p111,QCFv4p112,QCFv4p113,QCFv4p114,QCFv4p115,QCFv4p116,QCFv4p117,QCFv4p118,QCFv4p119,QCFv4p120,QCFv4p121,QCFv4p122,QCFv4p123,QCFv4p124,QCFv4p125,QCFv4p126,QCFv4p127,QCFv4p128,QCFv4p129,QCFv4p130,QCFv4p131,QCFv4p132,QCFv4p133,QCFv4p134,QCFv4p135,QCFv4p136,QCFv4p137,QCFv4p138,QCFv4p139,QCFv4p140,QCFv4p141,QCFv4p142,QCFv4p143,QCFv4p144,QCFv4p145,QCFv4p146,QCFv4p147,QCFv4p148,QCFv4p149,QCFv4p150,QCFv4p151,QCFv4p152,QCFv4p153,QCFv4p154,QCFv4p155,QCFv4p156,QCFv4p157,QCFv4p158,QCFv4p159,QCFv4p160,QCFv4p161,QCFv4p162,QCFv4p163,QCFv4p164,QCFv4p165,QCFv4p166,QCFv4p167,QCFv4p168,QCFv4p169,QCFv4p170,QCFv4p171,QCFv4p172,QCFv4p173,QCFv4p174,QCFv4p175,QCFv4p176,QCFv4p177,QCFv4p178,QCFv4p179,QCFv4p180,QCFv4p181,QCFv4p182,QCFv4p183,QCFv4p184,QCFv4p185,QCFv4p186,QCFv4p187,QCFv4p188,QCFv4p189,QCFv4p190,QCFv4p191,QCFv4p192,QCFv4p193,QCFv4p194,QCFv4p195,QCFv4p196,QCFv4p197,QCFv4p198,QCFv4p199,QCFv4p200,QCFv4p201,QCFv4p202,QCFv4p203,QCFv4p204,QCFv4p205,QCFv4p206,QCFv4p207,QCFv4p208,QCFv4p209,QCFv4p210,QCFv4p211,QCFv4p212,QCFv4p213,QCFv4p214,QCFv4p215,QCFv4p216,QCFv4p217,QCFv4p218,QCFv4p219,QCFv4p220,QCFv4p221,QCFv4p222,QCFv4p223,QCFv4p224,QCFv4p225,QCFv4p226,QCFv4p227,QCFv4p228,QCFv4p229,QCFv4p230,QCFv4p231,QCFv4p232,QCFv4p233,QCFv4p234,QCFv4p235,QCFv4p236,QCFv4p237,QCFv4p238,QCFv4p239,QCFv4p240,QCFv4p241,QCFv4p242,QCFv4p243,QCFv4p244,QCFv4p245,QCFv4p246,QCFv4p247,QCFv4p248,QCFv4p249,QCFv4p250,QCFv4p251,QCFv4p252,QCFv4p253,QCFv4p254,QCFv4p255,QCFv4p256,QCFv4p257,QCFv4p258,QCFv4p259,QCFv4p260,QCFv4p261,QCFv4p262,QCFv4p263,QCFv4p264,QCFv4p265,QCFv4p266,QCFv4p267,QCFv4p268,QCFv4p269,QCFv4p270,QCFv4p271,QCFv4p272,QCFv4p273,QCFv4p274,QCFv4p275,QCFv4p276,QCFv4p277,QCFv4p278,QCFv4p279,QCFv4p280,QCFv4p281,QCFv4p282,QCFv4p283,QCFv4p284,QCFv4p285,QCFv4p286,QCFv4p287,QCFv4p288,QCFv4p289,QCFv4p290,QCFv4p291,QCFv4p292,QCFv4p293,QCFv4p294,QCFv4p295,QCFv4p296,QCFv4p297,QCFv4p298,QCFv4p299,QCFv4p300,QCFv4p301,QCFv4p302,QCFv4p303,QCFv4p304,QCFv4p305,QCFv4p306,QCFv4p307,QCFv4p308,QCFv4p309,QCFv4p310,QCFv4p311,QCFv4p312,QCFv4p313,QCFv4p314,QCFv4p315,QCFv4p316,QCFv4p317,QCFv4p318,QCFv4p319,QCFv4p320,QCFv4p321,QCFv4p322,QCFv4p323,QCFv4p324,QCFv4p325,QCFv4p326,QCFv4p327,QCFv4p328,QCFv4p329,QCFv4p330,QCFv4p331,QCFv4p332,QCFv4p333,QCFv4p334,QCFv4p335,QCFv4p336,QCFv4p337,QCFv4p338,QCFv4p339,QCFv4p340,QCFv4p341,QCFv4p342,QCFv4p343,QCFv4p344,QCFv4p345,QCFv4p346,QCFv4p347,QCFv4p348,QCFv4p349,QCFv4p350,QCFv4p351,QCFv4p352,QCFv4p353,QCFv4p354,QCFv4p355,QCFv4p356,QCFv4p357,QCFv4p358,QCFv4p359,QCFv4p360,QCFv4p361,QCFv4p362,QCFv4p363,QCFv4p364,QCFv4p365,QCFv4p366,QCFv4p367,QCFv4p368,QCFv4p369,QCFv4p370,QCFv4p371,QCFv4p372,QCFv4p373,QCFv4p374,QCFv4p375,QCFv4p376,QCFv4p377,QCFv4p378,QCFv4p379,QCFv4p380,QCFv4p381,QCFv4p382,QCFv4p383,QCFv4p384,QCFv4p385,QCFv4p386,QCFv4p387,QCFv4p388,QCFv4p389,QCFv4p390,QCFv4p391,QCFv4p392,QCFv4p393,QCFv4p394,QCFv4p395,QCFv4p396,QCFv4p397,QCFv4p398,QCFv4p399,QCFv4p400,QCFv4p401,QCFv4p402,QCFv4p403,QCFv4p404,QCFv4p405,QCFv4p406,QCFv4p407,QCFv4p408,QCFv4p409,QCFv4p410,QCFv4p411,QCFv4p412,QCFv4p413,QCFv4p414,QCFv4p415,QCFv4p416,QCFv4p417,QCFv4p418,QCFv4p419,QCFv4p420,QCFv4p421,QCFv4p422,QCFv4p423,QCFv4p424,QCFv4p425,QCFv4p426,QCFv4p427,QCFv4p428,QCFv4p429,QCFv4p430,QCFv4p431,QCFv4p432,QCFv4p433,QCFv4p434,QCFv4p435,QCFv4p436,QCFv4p437,QCFv4p438,QCFv4p439,QCFv4p440,QCFv4p441,QCFv4p442,QCFv4p443,QCFv4p444,QCFv4p445,QCFv4p446,QCFv4p447,QCFv4p448,QCFv4p449,QCFv4p450,QCFv4p451,QCFv4p452,QCFv4p453,QCFv4p454,QCFv4p455,QCFv4p456,QCFv4p457,QCFv4p458,QCFv4p459,QCFv4p460,QCFv4p461,QCFv4p462,QCFv4p463,QCFv4p464,QCFv4p465,QCFv4p466,QCFv4p467,QCFv4p468,QCFv4p469,QCFv4p470,QCFv4p471,QCFv4p472,QCFv4p473,QCFv4p474,QCFv4p475,QCFv4p476,QCFv4p477,QCFv4p478,QCFv4p479,QCFv4p480,QCFv4p481,QCFv4p482,QCFv4p483,QCFv4p484,QCFv4p485,QCFv4p486,QCFv4p487,QCFv4p488,QCFv4p489,QCFv4p490,QCFv4p491,QCFv4p492,QCFv4p493,QCFv4p494,QCFv4p495,QCFv4p496,QCFv4p497,QCFv4p498,QCFv4p499,QCFv4p500,QCFv4p501,QCFv4p502,QCFv4p503,QCFv4p504,QCFv4p505,QCFv4p506,QCFv4p507,QCFv4p508,QCFv4p509,QCFv4p510,QCFv4p511,QCFv4p512,QCFv4p513,QCFv4p514,QCFv4p515,QCFv4p516,QCFv4p517,QCFv4p518,QCFv4p519,QCFv4p520,QCFv4p521,QCFv4p522,QCFv4p523,QCFv4p524,QCFv4p525,QCFv4p526,QCFv4p527,QCFv4p528,QCFv4p529,QCFv4p530,QCFv4p531,QCFv4p532,QCFv4p533,QCFv4p534,QCFv4p535,QCFv4p536,QCFv4p537,QCFv4p538,QCFv4p539,QCFv4p540,QCFv4p541,QCFv4p542,QCFv4p543,QCFv4p544,QCFv4p545,QCFv4p546,QCFv4p547,QCFv4p548,QCFv4p549,QCFv4p550,QCFv4p551,QCFv4p552,QCFv4p553,QCFv4p554,QCFv4p555,QCFv4p556,QCFv4p557,QCFv4p558,QCFv4p559,QCFv4p560,QCFv4p561,QCFv4p562,QCFv4p563,QCFv4p564,QCFv4p565,QCFv4p566,QCFv4p567,QCFv4p568,QCFv4p569,QCFv4p570,QCFv4p571,QCFv4p572,QCFv4p573,QCFv4p574,QCFv4p575,QCFv4p576,QCFv4p577,QCFv4p578,QCFv4p579,QCFv4p580,QCFv4p581,QCFv4p582,QCFv4p583,QCFv4p584,QCFv4p585,QCFv4p586,QCFv4p587,QCFv4p588,QCFv4p589,QCFv4p590,QCFv4p591,QCFv4p592,QCFv4p593,QCFv4p594,QCFv4p595,QCFv4p596,QCFv4p597,QCFv4p598,QCFv4p599,QCFv4p600,QCFv4p601,QCFv4p602,QCFv4p603,QCFv4p604;base-palette:1}.illustrated,.bay{--art:url(./landscapes.png)}</style><div id="root"></div><script defer src="./words-1.js?v=8e6f83ded4030423"></script><script defer src="./words-2.js?v=8e6f83ded4030423"></script><script defer src="./words-3.js?v=8e6f83ded4030423"></script><script defer src="./words-4.js?v=8e6f83ded4030423"></script><script defer src="./word-translations.js?v=8e6f83ded4030423"></script><script defer src="./app.js?v=8e6f83ded4030423"></script></html>
